@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <meta name="description" content="Book medical appointments online with Doctor's Appointment." />
+
+  <title>Doctor's Appointment | Book a Doctor Online</title>
+
+  <link rel="icon" href="assets/doctor-appointment-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+
+    <a class="brand" href="#home" aria-label="Doctor's Appointment home">
+      <img src="assets/doctor-appointment-logo.png" alt="Doctor's Appointment logo" />
+      <span>Doctor's <b>Appointment</b></span>
+    </a>
+
+    <button
+      class="menu-toggle"
+      id="menuToggle"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+    >☰</button>
+
+    <nav class="main-nav" id="mainNav">
+
+      <a href="#home" data-i18n="navHome">Home</a>
+
+      <a href="#doctors" data-i18n="navDoctors">Find a Doctor</a>
+
+      <a href="#how" data-i18n="navHow">How it works</a>
+
+      <a href="#contact" data-i18n="navContact">Contact</a>
+
+      <button class="btn btn-outline" id="doctorRegisterNav" data-i18n="doctorRegister">
+        Register as Doctor
+      </button>
+
+      <select id="languageSelect" class="language-select" aria-label="Select language">
+        <option value="en">EN</option>
+        <option value="fa">دری</option>
+        <option value="ps">پښتو</option>
+      </select>
+
+    </nav>
+  </header>
+
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+
+      <div class="hero-content">
+
+        <span class="eyebrow" data-i18n="heroEyebrow">
+          YOUR HEALTH, OUR PRIORITY
+        </span>
+
+        <h1 data-i18n="heroTitle">
+          Find the right doctor.<br>
+          <em>Book with confidence.</em>
+        </h1>
+
+        <p data-i18n="heroText">
+          Discover trusted medical professionals and reserve your appointment in just a few simple steps.
+        </p>
+
+        <div class="hero-actions">
+
+          <a class="btn btn-primary" href="#doctors" data-i18n="findDoctor">
+            Find a Doctor
+          </a>
+
+          <button class="btn btn-light" id="heroRegister" data-i18n="joinDoctor">
+            Join as a Doctor
+          </button>
+
+        </div>
+
+        <div class="hero-points">
+
+          <span>
+            ✓ <span data-i18n="point1">Easy online booking</span>
+          </span>
+
+          <span>
+            ✓ <span data-i18n="point2">Choose your preferred time</span>
+          </span>
+
+          <span>
+            ✓ <span data-i18n="point3">Three-language interface</span>
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="hero-art">
+
+        <div class="hero-glow"></div>
+
+        <img
+          src="assets/doctor-appointment-logo.png"
+          alt="Friendly doctor illustration"
+        />
+
+        <div class="floating-note">
+
+          <span class="note-icon">✚</span>
+
+          <span>
+            <b data-i18n="careLabel">Care made easier</b>
+            <small data-i18n="careSub">Appointments in a few clicks</small>
+          </span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- SEARCH PANEL -->
+    <section class="search-panel" aria-label="Doctor search">
+
+      <div class="search-heading">
+
+        <div>
+
+          <span class="eyebrow" data-i18n="searchEyebrow">
+            START HERE
+          </span>
+
+          <h2 data-i18n="searchTitle">
+            Find your specialist
+          </h2>
+
+        </div>
+
+        <span class="search-symbol">⌕</span>
+
+      </div>
+
+      <div class="search-fields">
+
+        <label>
+
+          <span data-i18n="searchName">
+            Doctor or specialty
+          </span>
+
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="e.g. Cardiologist"
+          />
+
+        </label>
+
+        <label>
+
+          <span data-i18n="searchCity">
+            City
+          </span>
+
+          <select id="cityFilter">
+
+            <option value="" data-i18n="allCities">
+              All cities
+            </option>
+
+            <option>Kabul</option>
+            <option>Herat</option>
+            <option>Kandahar</option>
+            <option>Mazar-e-Sharif</option>
+
+          </select>
+
+        </label>
+
+        <button
+          class="btn btn-primary search-button"
+          id="searchButton"
+          data-i18n="searchButton"
+        >
+          Search Doctors
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- DOCTORS SECTION -->
+    <section class="section doctors-section" id="doctors">
+
+      <div class="section-heading">
+
+        <div>
+
+          <span class="eyebrow" data-i18n="doctorsEyebrow">
+            OUR MEDICAL NETWORK
+          </span>
+
+          <h2 data-i18n="doctorsTitle">
+            Meet our doctors
+          </h2>
+
+          <p data-i18n="doctorsText">
+            Explore sample profiles. Verified doctor profiles will be added as the network grows.
+          </p>
+
+        </div>
+
+        <span class="doctor-count" id="doctorCount">
+          3 doctors
+        </span>
+
+      </div>
+
+      <div class="doctor-grid" id="doctorGrid"></div>
+
+      <p
+        class="empty-state hidden"
+        id="emptyState"
+        data-i18n="noDoctors"
+      >
+        No doctors match your search. Try another name or specialty.
+      </p>
+
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section" id="how">
+
+      <div class="section-heading centered">
+
+        <span class="eyebrow" data-i18n="howEyebrow">
+          SIMPLE PROCESS
+        </span>
+
+        <h2 data-i18n="howTitle">
+          Book in three easy steps
+        </h2>
+
+      </div>
+
+      <div class="steps-grid">
+
+        <article class="step-card">
+
+          <span class="step-number">01</span>
+
+          <div class="step-icon">⌕</div>
+
+          <h3 data-i18n="step1Title">
+            Find a doctor
+          </h3>
+
+          <p data-i18n="step1Text">
+            Search by specialty, doctor name, or city.
+          </p>
+
+        </article>
+
+
+        <article class="step-card">
+
+          <span class="step-number">02</span>
+
+          <div class="step-icon">▦</div>
+
+          <h3 data-i18n="step2Title">
+            Choose a time
+          </h3>
+
+          <p data-i18n="step2Text">
+            Select an available date and one of the offered time slots.
+          </p>
+
+        </article>
+
+
+        <article class="step-card">
+
+          <span class="step-number">03</span>
+
+          <div class="step-icon">✓</div>
+
+          <h3 data-i18n="step3Title">
+            Request booking
+          </h3>
+
+          <p data-i18n="step3Text">
+            Send your appointment request and wait for confirmation.
+          </p>
+
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- DOCTOR CTA -->
+    <section class="doctor-cta">
+
+      <div>
+
+        <span class="eyebrow" data-i18n="ctaEyebrow">
+          FOR MEDICAL PROFESSIONALS
+        </span>
+
+        <h2 data-i18n="ctaTitle">
+          Are you a doctor?
+        </h2>
+
+        <p data-i18n="ctaText">
+          Create a profile and let patients request appointments with you online.
+        </p>
+
+      </div>
+
+      <button class="btn btn-white" id="ctaRegister" data-i18n="registerNow">
+        Register your profile
+      </button>
+
+    </section>
+
+
+    <!-- CONTACT -->
+    <section class="contact-section section" id="contact">
+
+      <div>
+
+        <span class="eyebrow" data-i18n="contactEyebrow">
+          WE'RE HERE TO HELP
+        </span>
+
+        <h2 data-i18n="contactTitle">
+          Contact our team
+        </h2>
+
+        <p data-i18n="contactText">
+          Questions about appointments or doctor registration? Send us an email.
+        </p>
+
+      </div>
+
+      <a class="contact-email" href="mailto:wardakmeena5@gmail.com">
+        ✉ wardakmeena5@gmail.com
+      </a>
+<a class="contact-Phone" href="mailto:+44 7446316368">📞+44 7446316368  </a>
+    
+    </section>
+
+  </main>
+
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+
+    <a class="footer-brand" href="#home">
+      Doctor's Appointment
+    </a>
+
+    <span data-i18n="footerText">
+      © 2026 Doctor's Appointment. All rights reserved.
+    </span>
+
+    <a href="mailto:wardakmeena5@gmail.com" data-i18n="footerContact">
+      Contact support
+    </a>
+
+  </footer>
+
+
+  <!-- APPOINTMENT MODAL -->
+  <div
+    class="modal-backdrop"
+    id="appointmentModal"
+    aria-hidden="true"
+  >
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="appointmentTitle"
+    >
+
+      <button
+        class="modal-close"
+        data-close="appointmentModal"
+        aria-label="Close"
+      >×</button>
+
+      <span class="eyebrow" data-i18n="bookingEyebrow">
+        APPOINTMENT REQUEST
+      </span>
+
+      <h2 id="appointmentTitle" data-i18n="bookingTitle">
+        Book an appointment
+      </h2>
+
+      <p class="modal-doctor" id="modalDoctorName"></p>
+
+
+      <!-- APPOINTMENT FORM -->
+      <form id="appointmentForm">
+
+        <input
+          type="hidden"
+          id="appointmentDoctorId"
+        />
+
+
+        <!-- PATIENT NAME -->
+        <label>
+
+          <span data-i18n="patientName">
+            Your full name
+          </span>
+
+          <input
+            id="patientName"
+            name="name"
+            type="text"
+            required
+            maxlength="100"
+            autocomplete="name"
+          />
+
+        </label>
+
+
+        <!-- PATIENT EMAIL -->
+        <label>
+
+          <span data-i18n="patientEmail">
+            Email address
+          </span>
+
+          <input
+            id="patientEmail"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+          />
+
+        </label>
+
+
+        <!-- PATIENT PHONE -->
+        <label>
+
+          <span data-i18n="patientPhone">
+            Phone number
+          </span>
+
+          <input
+            id="patientPhone"
+            name="phone"
+            type="tel"
+            required
+            autocomplete="tel"
+          />
+
+        </label>
+
+
+        <!-- APPOINTMENT DATE -->
+        <label>
+
+          <span data-i18n="appointmentDate">
+            Appointment date
+          </span>
+
+          <input
+            id="appointmentDate"
+            name="appointment_date"
+            type="date"
+            required
+          />
+
+        </label>
+
+
+        <!-- APPOINTMENT TIME -->
+        <label>
+
+          <span data-i18n="chooseTime">
+            Choose one of the doctor's available times
+          </span>
+
+          <select
+            id="appointmentTime"
+            name="appointment_time"
+            required
+          >
+
+            <option value="" disabled selected>
+              Select an available time
+            </option>
+
+          </select>
+
+        </label>
+
+
+        <!-- REASON -->
+        <label>
+
+          <span data-i18n="reason">
+            Reason for visit (optional)
+          </span>
+
+          <textarea
+            id="appointmentReason"
+            name="reason"
+            rows="3"
+            maxlength="500"
+          ></textarea>
+
+        </label>
+
+
+        <!-- SUBMIT -->
+        <button
+          class="btn btn-primary full-width"
+          type="submit"
+          data-i18n="sendRequest"
+        >
+          Send appointment request
+        </button>
+
+
+        <!-- UPDATED BOOKING NOTE -->
+        <p class="form-note" data-i18n="bookingNote">
+          Your appointment request will be sent directly to the selected doctor's email. Please ensure your contact details are correct.
+        </p>
+
+      </form>
+
+    </section>
+
+  </div>
+
+
+  <!-- FULL DOCTOR PROFILE MODAL -->
+  <div
+    class="modal-backdrop"
+    id="doctorProfileModal"
+    aria-hidden="true"
+  >
+
+    <section
+      class="modal profile-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profileDoctorName"
+    >
+
+      <button
+        class="modal-close"
+        data-close="doctorProfileModal"
+        aria-label="Close"
+      >×</button>
+
+      <span class="eyebrow">
+        DOCTOR PROFILE
+      </span>
+
+      <div id="doctorProfileContent"></div>
+
+    </section>
+
+  </div>
+
+
+  <!-- DOCTOR REGISTRATION MODAL -->
+  <div
+    class="modal-backdrop"
+    id="doctorModal"
+    aria-hidden="true"
+  >
+
+    <section
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="doctorModalTitle"
+    >
+
+      <button
+        class="modal-close"
+        data-close="doctorModal"
+        aria-label="Close"
+      >×</button>
+
+      <span class="eyebrow" data-i18n="registrationEyebrow">
+        JOIN OUR NETWORK
+      </span>
+
+      <h2 id="doctorModalTitle" data-i18n="registrationTitle">
+        Doctor registration
+      </h2>
+
+      <p data-i18n="registrationIntro">
+        Submit your details. Your profile will remain pending until the administrator reviews it.
+      </p>
+
+
+      <!-- DOCTOR FORM -->
+      <form id="doctorForm">
+
+
+        <!-- DOCTOR NAME -->
+        <div class="language-entry-group">
+
+          <strong>
+            Doctor name — enter in all languages
+          </strong>
+
+          <label>
+            <span>English</span>
+            <input id="newDoctorName" required maxlength="100" />
+          </label>
+
+          <label>
+            <span>دری</span>
+            <input id="newDoctorNameFa" maxlength="100" dir="rtl" />
+          </label>
+
+          <label>
+            <span>پښتو</span>
+            <input id="newDoctorNamePs" maxlength="100" dir="rtl" />
+          </label>
+
+        </div>
+
+
+        <!-- SPECIALTY -->
+        <div class="language-entry-group">
+
+          <strong>
+            Medical specialty — enter in all languages
+          </strong>
+
+          <label>
+            <span>English</span>
+            <input id="newDoctorSpecialty" required maxlength="100" />
+          </label>
+
+          <label>
+            <span>دری</span>
+            <input id="newDoctorSpecialtyFa" maxlength="120" dir="rtl" />
+          </label>
+
+          <label>
+            <span>پښتو</span>
+            <input id="newDoctorSpecialtyPs" maxlength="120" dir="rtl" />
+          </label>
+
+        </div>
+
+
+        <!-- EMAIL -->
+        <label>
+
+          <span data-i18n="doctorEmail">
+            Professional email
+          </span>
+
+          <input
+            id="newDoctorEmail"
+            type="email"
+            required
+          />
+
+        </label>
+
+
+        <!-- PHONE -->
+        <label>
+
+          <span data-i18n="doctorPhone">
+            Phone number
+          </span>
+
+          <input
+            id="newDoctorPhone"
+            type="tel"
+            required
+          />
+
+        </label>
+
+
+        <!-- CITY -->
+        <label>
+
+          <span data-i18n="doctorCity">
+            City
+          </span>
+
+          <select id="newDoctorCity" required>
+
+            <option value="">
+              Select city
+            </option>
+
+            <option>Kabul</option>
+            <option>Herat</option>
+            <option>Kandahar</option>
+            <option>Mazar-e-Sharif</option>
+            <option>Other</option>
+
+          </select>
+
+        </label>
+
+
+        <!-- CLINIC -->
+        <div class="language-entry-group">
+
+          <strong>
+            Clinic / hospital name
+          </strong>
+
+          <label>
+            <span>English</span>
+            <input id="newDoctorClinic" maxlength="150" />
+          </label>
+
+          <label>
+            <span>دری</span>
+            <input id="newDoctorClinicFa" maxlength="150" dir="rtl" />
+          </label>
+
+          <label>
+            <span>پښتو</span>
+            <input id="newDoctorClinicPs" maxlength="150" dir="rtl" />
+          </label>
+
+        </div>
+
+
+        <!-- ADDRESS -->
+        <div class="language-entry-group">
+
+          <strong>
+            Full clinic address
+          </strong>
+
+          <label>
+            <span>English</span>
+            <textarea id="newDoctorAddress" rows="2" maxlength="300"></textarea>
+          </label>
+
+          <label>
+            <span>دری</span>
+            <textarea id="newDoctorAddressFa" rows="2" maxlength="300" dir="rtl"></textarea>
+          </label>
+
+          <label>
+            <span>پښتو</span>
+            <textarea id="newDoctorAddressPs" rows="2" maxlength="300" dir="rtl"></textarea>
+          </label>
+
+        </div>
+
+
+        <!-- SUB SPECIALTY -->
+        <label>
+
+          <span>
+            Sub-specialty (optional)
+          </span>
+
+          <input
+            id="newDoctorSubSpecialty"
+            maxlength="120"
+            placeholder="e.g. Child cardiology"
+          />
+
+        </label>
+
+
+        <!-- QUALIFICATIONS -->
+        <label>
+
+          <span>
+            Education and qualifications
+          </span>
+
+          <input
+            id="newDoctorQualifications"
+            maxlength="250"
+            placeholder="e.g. MD, Board Certified..."
+          />
+
+        </label>
+
+
+        <!-- LANGUAGES -->
+        <label>
+
+          <span>
+            Languages spoken
+          </span>
+
+          <input
+            id="newDoctorLanguages"
+            maxlength="150"
+            placeholder="Dari, Pashto, English"
+          />
+
+        </label>
+
+
+        <!-- EXPERIENCE -->
+        <label>
+
+          <span>
+            Years of experience
+          </span>
+
+          <input
+            id="newDoctorExperience"
+            type="number"
+            min="0"
+            max="70"
+            required
+          />
+
+        </label>
+
+
+        <!-- FEE -->
+        <label>
+
+          <span>
+            Consultation fee (AFN, optional)
+          </span>
+
+          <input
+            id="newDoctorFee"
+            type="number"
+            min="0"
+            max="100000"
+          />
+
+        </label>
+
+
+        <!-- WORKING DAYS -->
+        <label>
+
+          <span>
+            Working days
+          </span>
+
+          <input
+            id="newDoctorDays"
+            maxlength="120"
+            placeholder="Saturday, Sunday, Monday..."
+          />
+
+        </label>
+
+
+        <!-- AVAILABLE TIMES -->
+        <label>
+
+          <span>
+            Available appointment times (comma-separated)
+          </span>
+
+          <input
+            id="newDoctorTimes"
+            maxlength="200"
+            placeholder="09:00 AM, 01:00 PM, 04:00 PM"
+          />
+
+        </label>
+
+
+        <!-- ABOUT -->
+        <div class="language-entry-group">
+
+          <strong>
+            Professional introduction
+          </strong>
+
+          <label>
+            <span>English</span>
+            <textarea id="newDoctorAbout" rows="3" maxlength="600"></textarea>
+          </label>
+
+          <label>
+            <span>دری</span>
+            <textarea id="newDoctorAboutFa" rows="3" maxlength="600" dir="rtl"></textarea>
+          </label>
+
+          <label>
+            <span>پښتو</span>
+            <textarea id="newDoctorAboutPs" rows="3" maxlength="600" dir="rtl"></textarea>
+          </label>
+
+        </div>
+
+
+        <!-- REGISTER -->
+        <button
+          class="btn btn-primary full-width"
+          type="submit"
+          data-i18n="submitRegistration"
+        >
+          Submit for review
+        </button>
+
+
+        <!-- NOTE -->
+        <p class="form-note" data-i18n="registrationNote">
+          Please do not submit sensitive patient information through this form.
+        </p>
+
+      </form>
+
+    </section>
+
+  </div>
+
+
+
+  <!-- LOCAL ADMIN PANEL -->
+  <div class="modal-backdrop" id="localAdminPanel" aria-hidden="true" style="z-index:70">
+    <section class="modal" style="width:min(850px,100%)">
+      <button class="modal-close" id="adminClose" aria-label="Close">×</button>
+      <h2>Doctor Registration Review</h2>
+      <p>Pending registrations saved in this browser only.</p>
+      <div id="adminRegistrationList"></div>
+    </section>
+  </div>
+  <button id="adminPanelButton" type="button" style="position:fixed;bottom:12px;right:12px;z-index:45;border:1px solid #dbe7ed;background:#fff;border-radius:12px;padding:9px 12px;font-size:11px;opacity:.7;cursor:pointer">Admin</button>
+
+  <!-- TOAST -->
+  <div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+
+  <!-- EMAILJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+
+  <!-- WEBSITE JAVASCRIPT -->
+  <script src="app.js"></script>
+
+</body>
+</html>

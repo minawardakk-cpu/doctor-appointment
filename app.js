@@ -1,4 +1,8 @@
 
+// ========================================
+// TRANSLATIONS
+// ========================================
+
 const translations = {
  en: {
   navHome:"Home",navDoctors:"Find a Doctor",navHow:"How it works",navContact:"Contact",doctorRegister:"Register as Doctor",
@@ -67,12 +71,6 @@ const translations = {
 // ========================================
 
 const sampleDoctors = [
-  // ================================================
-  // ADMIN: ADD APPROVED DOCTOR PROFILES BELOW ONLY.
-  // Registration submissions go to WhatsApp and are NOT
-  // automatically displayed on the public website.
-  // Copy the template and fill in each doctor's details.
-  // ================================================
   /*
   {
     id: "doctor-001",
@@ -100,7 +98,7 @@ const sampleDoctors = [
     times: ["09:00 AM", "01:00 PM", "04:00 PM"],
     initials: "DR",
     status: "Approved"
-  },
+  }
   */
 ];
 
@@ -126,7 +124,7 @@ const EMAILJS_PUBLIC_KEY = "kvyasoOBDUUTpERKt";
 
 
 // ========================================
-// APPOINTMENT MESSAGES - THREE LANGUAGES
+// APPOINTMENT MESSAGES
 // ========================================
 
 const appointmentMessages = {
@@ -173,30 +171,56 @@ const appointmentMessages = {
 const $ = s => document.querySelector(s);
 
 let lang = "en";
-// Supabase browser configuration. The publishable key is intended for browser use;
-// database permissions are enforced by Row Level Security (RLS).
+
 const SUPABASE_URL = "https://ujdhymhqandiynlmlkvn.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_sZohDjxO1NroNCA0-vKfcg_9884qQlx";
 const ADMIN_EMAIL = "wardakmeena5@gmail.com";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const supabaseClient = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
+);
+
 let remoteApprovedDoctors = [];
 let doctors = [...sampleDoctors];
-function refreshDoctors(){ doctors = [...sampleDoctors, ...remoteApprovedDoctors]; renderDoctors(); }
+
+function refreshDoctors(){
+ doctors = [...sampleDoctors, ...remoteApprovedDoctors];
+ renderDoctors();
+}
+
 async function loadApprovedDoctors(){
  try{
-  const {data,error}=await supabaseClient.from("doctor_registrations").select("id,doctor_data,status").eq("status","Approved");
+  const {data,error} = await supabaseClient
+   .from("doctor_registrations")
+   .select("id,doctor_data,status")
+   .eq("status","Approved");
+
   if(error) throw error;
-  remoteApprovedDoctors=(data||[]).map(row=>({...row.doctor_data,id:"db-"+row.id,status:row.status}));
+
+  remoteApprovedDoctors = (data || []).map(row=>({
+   ...row.doctor_data,
+   id:"db-"+row.id,
+   status:row.status
+  }));
+
   refreshDoctors();
- }catch(err){ console.error("Unable to load approved doctor profiles:",err); }
+
+ }catch(err){
+  console.error("Unable to load approved doctor profiles:",err);
+ }
 }
 
 
-const savedAppointments = JSON.parse(localStorage.getItem("da_appointments") || "[]");
+const savedAppointments = JSON.parse(
+ localStorage.getItem("da_appointments") || "[]"
+);
 
 
 function t(key){
- return (translations[lang] && translations[lang][key]) || translations.en[key] || key;
+ return (translations[lang] && translations[lang][key])
+  || translations.en[key]
+  || key;
 }
 
 
@@ -207,7 +231,9 @@ function doctorText(d,key){
 
 
 function profileLabel(key){
- return (profileLabels[lang] || profileLabels.en)[key] || profileLabels.en[key] || key;
+ return (profileLabels[lang] || profileLabels.en)[key]
+  || profileLabels.en[key]
+  || key;
 }
 
 
@@ -225,6 +251,7 @@ function escapeHtml(s){
 function openModal(id){
  const modal = $("#"+id);
  if(!modal)return;
+
  modal.classList.add("open");
  modal.setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";
@@ -234,6 +261,7 @@ function openModal(id){
 function closeModal(id){
  const modal = $("#"+id);
  if(!modal)return;
+
  modal.classList.remove("open");
  modal.setAttribute("aria-hidden","true");
  document.body.style.overflow="";
@@ -243,8 +271,10 @@ function closeModal(id){
 function toast(msg){
  const el = $("#toast");
  if(!el)return;
+
  el.textContent = msg;
  el.classList.add("show");
+
  setTimeout(()=>el.classList.remove("show"),3200);
 }
 
@@ -291,7 +321,7 @@ function renderDoctors(){
    d.subSpecialty,
    d.city,
    doctorText(d,"clinic")
-  ].join(" ").toLowerCase().includes(q))
+  ].join(" ").toLowerCase().includes(q)
  );
 
  $("#doctorGrid").innerHTML = list.map(d=>`
@@ -300,20 +330,28 @@ function renderDoctors(){
     <span class="verified">✓ ${
      lang==="fa"?"نمونه":lang==="ps"?"بېلګه":"Sample"
     }</span>
-    <div class="doctor-avatar">${escapeHtml(d.initials || d.name.split(" ").map(x=>x[0]).slice(0,2).join(""))}</div>
+    <div class="doctor-avatar">${escapeHtml(
+     d.initials || d.name.split(" ").map(x=>x[0]).slice(0,2).join("")
+    )}</div>
    </div>
+
    <div class="doctor-card-body">
     <h3>${escapeHtml(doctorText(d,"name"))}</h3>
     <p class="specialty">${escapeHtml(doctorText(d,"specialty"))}</p>
+
     <div class="doctor-meta">
      <span>⌖ ${escapeHtml(d.city)}</span>
      <span>▣ ${Number(d.experience)||0} ${t("years")}</span>
     </div>
+
     <div class="doctor-card-actions">
      <button class="btn btn-outline" data-profile="${escapeHtml(d.id)}">
       ${lang==="fa"?"معلومات بیشتر":lang==="ps"?"نور معلومات":"Learn More"}
      </button>
-     <button class="btn btn-primary" data-book="${escapeHtml(d.id)}">${t("book")}</button>
+
+     <button class="btn btn-primary" data-book="${escapeHtml(d.id)}">
+      ${t("book")}
+     </button>
     </div>
    </div>
   </article>
@@ -378,7 +416,9 @@ function openDoctorProfile(id){
    ${field("email",d.email)}
   </div>
 
-  <button class="btn btn-primary full-width profile-book" data-profile-book="${escapeHtml(d.id)}">${t("book")}</button>
+  <button class="btn btn-primary full-width profile-book" data-profile-book="${escapeHtml(d.id)}">
+   ${t("book")}
+  </button>
  `;
 
  $("[data-profile-book]").addEventListener("click",()=>{
@@ -420,7 +460,7 @@ function openAppointment(id){
 
 
 // ========================================
-// EMAILJS APPOINTMENT SUBMISSION - FIXED
+// EMAILJS APPOINTMENT SUBMISSION
 // ========================================
 
 const appointmentForm = $("#appointmentForm");
@@ -655,65 +695,161 @@ if(doctorForm){
    "Introduction (Pashto): " + d.translations.about.ps
   ].join("\n");
 
-  // Save pending registration to the shared Supabase database, and keep WhatsApp notification.
+  // Save registration in Supabase as Pending
   try{
-   const {error}=await supabaseClient.from("doctor_registrations").insert({doctor_data:d,status:"Pending"});
+   const {error} = await supabaseClient
+    .from("doctor_registrations")
+    .insert({doctor_data:d,status:"Pending"});
+
    if(error) throw error;
+
   }catch(err){
    console.error("Registration save failed:",err);
-   alert("Your registration could not be saved online. Please try again or contact support.");
+
+   alert(
+    "Your registration could not be saved online. Please try again or contact support."
+   );
+
    return;
   }
-  const whatsappUrl = "https://wa.me/" + DOCTOR_REGISTRATION_WHATSAPP + "?text=" + encodeURIComponent(registrationMessage);
-  window.open(whatsappUrl, "_blank");
+
+  const whatsappUrl =
+   "https://wa.me/" +
+   DOCTOR_REGISTRATION_WHATSAPP +
+   "?text=" +
+   encodeURIComponent(registrationMessage);
+
+  window.open(whatsappUrl,"_blank");
 
   closeModal("doctorModal");
   e.target.reset();
+
   toast(t("registrationSuccess"));
  });
 
 }
 
 
+// ========================================
+// SHARED ADMIN REVIEW
+// ========================================
 
-// SHARED ADMIN REVIEW (Supabase Auth + RLS)
 async function openAdminPanel(){
- const email=prompt("Admin email:");
+
+ const email = prompt("Admin email:");
  if(email===null)return;
- if(email.trim().toLowerCase()!==ADMIN_EMAIL){alert("This email is not authorized.");return;}
- const password=prompt("Enter your Supabase Auth password:");
+
+ if(email.trim().toLowerCase()!==ADMIN_EMAIL){
+  alert("This email is not authorized.");
+  return;
+ }
+
+ const password = prompt("Enter your Supabase Auth password:");
  if(password===null)return;
- const {data,error}=await supabaseClient.auth.signInWithPassword({email:ADMIN_EMAIL,password});
- if(error){alert("Admin sign-in failed: "+error.message);return;}
- const panel=document.getElementById("localAdminPanel");
+
+ const {data,error} = await supabaseClient.auth.signInWithPassword({
+  email:ADMIN_EMAIL,
+  password
+ });
+
+ if(error){
+  alert("Admin sign-in failed: "+error.message);
+  return;
+ }
+
+ const panel = document.getElementById("localAdminPanel");
  if(!panel)return;
- panel.classList.add("open");panel.setAttribute("aria-hidden","false");
+
+ panel.classList.add("open");
+ panel.setAttribute("aria-hidden","false");
+
  await renderAdminRegistrations();
 }
+
+
 async function renderAdminRegistrations(){
- const host=document.getElementById("adminRegistrationList");if(!host)return;
- host.innerHTML="<p>Loading registrations...</p>";
- const {data,error}=await supabaseClient.from("doctor_registrations").select("id,doctor_data,status,created_at").eq("status","Pending").order("created_at",{ascending:false});
- if(error){host.innerHTML="<p>Could not load registrations: "+escapeHtml(error.message)+"</p>";return;}
- const pending=data||[];
- host.innerHTML=pending.length?pending.map(row=>{
-  const d=row.doctor_data||{};
-  return `<article style="border:1px solid #dbe7ed;border-radius:14px;padding:18px;margin:12px 0"><h3>${escapeHtml(d.name||"")}</h3><p>${escapeHtml(d.specialty||"")} • ${escapeHtml(d.city||"")}</p><p>${escapeHtml(d.phone||"")} | ${escapeHtml(d.email||"")}</p><p>${escapeHtml(d.clinic||"")}</p><button class="btn btn-primary" data-approve="${row.id}">Approve</button> <button class="btn btn-outline" data-reject="${row.id}">Reject</button></article>`;
- }).join(""):"<p>No pending registrations.</p>";
- host.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>changeRegistrationStatus(b.dataset.approve,"Approved"));
- host.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>changeRegistrationStatus(b.dataset.reject,"Rejected"));
+
+ const host = document.getElementById("adminRegistrationList");
+ if(!host)return;
+
+ host.innerHTML = "<p>Loading registrations...</p>";
+
+ const {data,error} = await supabaseClient
+  .from("doctor_registrations")
+  .select("id,doctor_data,status,created_at")
+  .eq("status","Pending")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  host.innerHTML =
+   "<p>Could not load registrations: "+
+   escapeHtml(error.message)+"</p>";
+  return;
+ }
+
+ const pending = data || [];
+
+ host.innerHTML = pending.length
+  ? pending.map(row=>{
+    const d = row.doctor_data || {};
+
+    return `
+     <article style="border:1px solid #dbe7ed;border-radius:14px;padding:18px;margin:12px 0">
+      <h3>${escapeHtml(d.name||"")}</h3>
+      <p>${escapeHtml(d.specialty||"")} • ${escapeHtml(d.city||"")}</p>
+      <p>${escapeHtml(d.phone||"")} | ${escapeHtml(d.email||"")}</p>
+      <p>${escapeHtml(d.clinic||"")}</p>
+      <button class="btn btn-primary" data-approve="${row.id}">Approve</button>
+      <button class="btn btn-outline" data-reject="${row.id}">Reject</button>
+     </article>
+    `;
+   }).join("")
+  : "<p>No pending registrations.</p>";
+
+ host.querySelectorAll("[data-approve]").forEach(b=>{
+  b.onclick = ()=>changeRegistrationStatus(b.dataset.approve,"Approved");
+ });
+
+ host.querySelectorAll("[data-reject]").forEach(b=>{
+  b.onclick = ()=>changeRegistrationStatus(b.dataset.reject,"Rejected");
+ });
 }
+
+
 async function changeRegistrationStatus(id,status){
+
  if(status==="Rejected"&&!confirm("Reject this registration?"))return;
- const {error}=await supabaseClient.from("doctor_registrations").update({status}).eq("id",id);
- if(error){alert("Could not update registration: "+error.message);return;}
+
+ const {error} = await supabaseClient
+  .from("doctor_registrations")
+  .update({status})
+  .eq("id",id);
+
+ if(error){
+  alert("Could not update registration: "+error.message);
+  return;
+ }
+
  await renderAdminRegistrations();
- if(status==="Approved")await loadApprovedDoctors();
+
+ if(status==="Approved"){
+  await loadApprovedDoctors();
+ }
 }
+
+
 async function closeAdminPanel(){
- const p=document.getElementById("localAdminPanel");if(p){p.classList.remove("open");p.setAttribute("aria-hidden","true");}
+
+ const p = document.getElementById("localAdminPanel");
+
+ if(p){
+  p.classList.remove("open");
+  p.setAttribute("aria-hidden","true");
+ }
+
  await supabaseClient.auth.signOut();
 }
+
 
 // ========================================
 // WEBSITE EVENT LISTENERS
@@ -721,20 +857,24 @@ async function closeAdminPanel(){
 
 ["doctorRegisterNav","heroRegister","ctaRegister"].forEach(id=>{
  const button = $("#"+id);
+
  if(button){
   button.addEventListener("click",()=>openModal("doctorModal"));
  }
 });
 
+
 document.querySelectorAll("[data-close]").forEach(b=>{
  b.addEventListener("click",()=>closeModal(b.dataset.close));
 });
+
 
 document.querySelectorAll(".modal-backdrop").forEach(bg=>{
  bg.addEventListener("click",e=>{
   if(e.target===bg)closeModal(bg.id);
  });
 });
+
 
 if($("#languageSelect")){
  $("#languageSelect").addEventListener("change",e=>{
@@ -743,23 +883,28 @@ if($("#languageSelect")){
  });
 }
 
+
 if($("#searchButton")){
  $("#searchButton").addEventListener("click",renderDoctors);
 }
+
 
 if($("#searchInput")){
  $("#searchInput").addEventListener("input",renderDoctors);
 }
 
+
 if($("#cityFilter")){
  $("#cityFilter").addEventListener("change",renderDoctors);
 }
+
 
 if($("#menuToggle")){
  $("#menuToggle").addEventListener("click",()=>{
   $("#mainNav")?.classList.toggle("open");
  });
 }
+
 
 document.querySelectorAll("#mainNav a").forEach(a=>{
  a.addEventListener("click",()=>{
@@ -772,57 +917,103 @@ document.querySelectorAll("#mainNav a").forEach(a=>{
 // START APPLICATION
 // ========================================
 
-if(document.getElementById("adminPanelButton")) document.getElementById("adminPanelButton").addEventListener("click",openAdminPanel);
-if(document.getElementById("adminClose")) document.getElementById("adminClose").addEventListener("click",closeAdminPanel);
+if(document.getElementById("adminPanelButton")){
+ document.getElementById("adminPanelButton")
+  .addEventListener("click",openAdminPanel);
+}
+
+if(document.getElementById("adminClose")){
+ document.getElementById("adminClose")
+  .addEventListener("click",closeAdminPanel);
+}
+
 applyLanguage();
 
-// Load approved profiles from the shared database on page startup.
 loadApprovedDoctors();
 
 
-// Admin Password Recovery
-(async function () {
-  const box = document.getElementById("resetPasswordBox");
-  if (!box) return;
+// ========================================
+// ADMIN PASSWORD RECOVERY
+// ========================================
 
-  const hash = window.location.hash;
-  const params = new URLSearchParams(hash.replace(/^#/, ""));
-  const recoveryToken = params.get("type");
+(function(){
 
-  if (recoveryToken === "recovery") {
-    box.style.display = "flex";
+ const box = document.getElementById("resetPasswordBox");
+ if(!box)return;
+
+ const params = new URLSearchParams(
+  window.location.hash.replace(/^#/,"")
+ );
+
+ if(params.get("type")==="recovery"){
+  box.style.display="flex";
+ }
+
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+
+  if(event==="PASSWORD_RECOVERY" && session){
+   box.style.display="flex";
   }
 
-  document.getElementById("saveNewAdminPassword").onclick = async function () {
-    const password = document.getElementById("newAdminPassword").value;
-    const confirmPassword = document.getElementById("confirmAdminPassword").value;
-    const message = document.getElementById("resetPasswordMessage");
+ });
 
-    if (password.length < 6) {
-      message.textContent = "Password must be at least 6 characters.";
-      return;
-    }
+ const saveButton = document.getElementById("saveNewAdminPassword");
+ if(!saveButton)return;
 
-    if (password !== confirmPassword) {
-      message.textContent = "Passwords do not match.";
-      return;
-    }
+ saveButton.onclick = async function(){
 
-    message.textContent = "Updating password...";
+  const password = document.getElementById("newAdminPassword").value;
+  const confirmPassword = document.getElementById("confirmAdminPassword").value;
+  const message = document.getElementById("resetPasswordMessage");
 
-    try {
-      const client = window.supabase.createClient(
-        "https://ujdhymhqandiynlmlkvn.supabase.co",
-        "sb_publishable_sZohDjxO1NroNCA0-vKfcg_9884qQlx"
-      );
+  if(!password || password.length<6){
+   message.textContent="Password must be at least 6 characters.";
+   return;
+  }
 
-      const { error } = await client.auth.updateUser({ password: password });
+  if(password!==confirmPassword){
+   message.textContent="Passwords do not match.";
+   return;
+  }
 
-      if (error) throw error;
+  saveButton.disabled=true;
+  message.textContent="Updating password...";
 
-      message.textContent = "Password changed successfully! You can now log in.";
-    } catch (error) {
-      message.textContent = "Error: " + error.message;
-    }
-  };
+  try{
+
+   const {data:sessionData,error:sessionError} =
+    await supabaseClient.auth.getSession();
+
+   if(sessionError)throw sessionError;
+
+   if(!sessionData.session){
+    throw new Error(
+     "Recovery session not found. Please open a new recovery email."
+    );
+   }
+
+   const {error} = await supabaseClient.auth.updateUser({
+    password:password
+   });
+
+   if(error)throw error;
+
+   message.textContent=
+    "Password changed successfully! You can now log in.";
+
+   document.getElementById("newAdminPassword").value="";
+   document.getElementById("confirmAdminPassword").value="";
+
+  }catch(error){
+
+   message.textContent="Error: "+error.message;
+
+  }finally{
+
+   saveButton.disabled=false;
+
+  }
+
+ };
+
 })();

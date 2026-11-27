@@ -778,3 +778,51 @@ applyLanguage();
 
 // Load approved profiles from the shared database on page startup.
 loadApprovedDoctors();
+
+
+// Admin Password Recovery
+(async function () {
+  const box = document.getElementById("resetPasswordBox");
+  if (!box) return;
+
+  const hash = window.location.hash;
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  const recoveryToken = params.get("type");
+
+  if (recoveryToken === "recovery") {
+    box.style.display = "flex";
+  }
+
+  document.getElementById("saveNewAdminPassword").onclick = async function () {
+    const password = document.getElementById("newAdminPassword").value;
+    const confirmPassword = document.getElementById("confirmAdminPassword").value;
+    const message = document.getElementById("resetPasswordMessage");
+
+    if (password.length < 6) {
+      message.textContent = "Password must be at least 6 characters.";
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      message.textContent = "Passwords do not match.";
+      return;
+    }
+
+    message.textContent = "Updating password...";
+
+    try {
+      const client = window.supabase.createClient(
+        "https://ujdhymhqandiynlmlkvn.supabase.co",
+        "sb_publishable_sZohDjxO1NroNCA0-vKfcg_9884qQlx"
+      );
+
+      const { error } = await client.auth.updateUser({ password: password });
+
+      if (error) throw error;
+
+      message.textContent = "Password changed successfully! You can now log in.";
+    } catch (error) {
+      message.textContent = "Error: " + error.message;
+    }
+  };
+})();

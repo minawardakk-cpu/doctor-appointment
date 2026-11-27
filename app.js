@@ -173,14 +173,23 @@ const appointmentMessages = {
 const $ = s => document.querySelector(s);
 
 let lang = "en";
-const LOCAL_DOCTORS_KEY = "da_doctor_registrations";
-const ADMIN_PASSWORD = "Admin12345"; // Change this password in app.js before using the admin panel.
-function getLocalRegistrations(){
- try { return JSON.parse(localStorage.getItem(LOCAL_DOCTORS_KEY) || "[]"); }
- catch { return []; }
+// Supabase browser configuration. The publishable key is intended for browser use;
+// database permissions are enforced by Row Level Security (RLS).
+const SUPABASE_URL = "https://ujdhymhqandiynlmlkvn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_sZohDjxO1NroNCA0-vKfcg_9884qQlx";
+const ADMIN_EMAIL = "wardakmeena5@gmail.com";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let remoteApprovedDoctors = [];
+let doctors = [...sampleDoctors];
+function refreshDoctors(){ doctors = [...sampleDoctors, ...remoteApprovedDoctors]; renderDoctors(); }
+async function loadApprovedDoctors(){
+ try{
+  const {data,error}=await supabaseClient.from("doctor_registrations").select("id,doctor_data,status").eq("status","Approved");
+  if(error) throw error;
+  remoteApprovedDoctors=(data||[]).map(row=>({...row.doctor_data,id:"db-"+row.id,status:row.status}));
+  refreshDoctors();
+ }catch(err){ console.error("Unable to load approved doctor profiles:",err); }
 }
-let doctors = [...sampleDoctors, ...getLocalRegistrations().filter(d=>d.status === "Approved")];
-function refreshDoctors(){ doctors = [...sampleDoctors, ...getLocalRegistrations().filter(d=>d.status === "Approved")]; renderDoctors(); }
 
 
 const savedAppointments = JSON.parse(localStorage.getItem("da_appointments") || "[]");
@@ -556,7 +565,7 @@ const doctorForm = $("#doctorForm");
 
 if(doctorForm){
 
- doctorForm.addEventListener("submit",e=>{
+ doctorForm.addEventListener("submit",async e=>{
   e.preventDefault();
 
   const name = $("#newDoctorName").value.trim();
@@ -646,16 +655,20 @@ if(doctorForm){
    "Introduction (Pashto): " + d.translations.about.ps
   ].join("\n");
 
-  // Save the submitted profile locally as pending, before opening WhatsApp.
-  const registrations = getLocalRegistrations();
-  registrations.push(d);
-  localStorage.setItem(LOCAL_DOCTORS_KEY, JSON.stringify(registrations));
+  // Save pending registration to the shared Supabase database, and keep WhatsApp notification.
+  try{
+   const {error}=await supabaseClient.from("doctor_registrations").insert({doctor_data:d,status:"Pending"});
+   if(error) throw error;
+  }catch(err){
+   console.error("Registration save failed:",err);
+   alert("Your registration could not be saved online. Please try again or contact support.");
+   return;
+  }
   const whatsappUrl = "https://wa.me/" + DOCTOR_REGISTRATION_WHATSAPP + "?text=" + encodeURIComponent(registrationMessage);
   window.open(whatsappUrl, "_blank");
 
   closeModal("doctorModal");
   e.target.reset();
-
   toast(t("registrationSuccess"));
  });
 
@@ -663,29 +676,44 @@ if(doctorForm){
 
 
 
-// LOCAL ADMIN REVIEW (browser-local only)
-function openAdminPanel(){
- const password = prompt("Enter administrator password:");
- if(password !== ADMIN_PASSWORD){ if(password !== null) alert("Incorrect password."); return; }
- const panel = document.getElementById("localAdminPanel");
- if(!panel) return;
- panel.classList.add("open"); panel.setAttribute("aria-hidden","false"); renderAdminRegistrations();
+// SHARED ADMIN REVIEW (Supabase Auth + RLS)
+async function openAdminPanel(){
+ const email=prompt("Admin email:");
+ if(email===null)return;
+ if(email.trim().toLowerCase()!==ADMIN_EMAIL){alert("This email is not authorized.");return;}
+ const password=prompt("Enter your Supabase Auth password:");
+ if(password===null)return;
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email:ADMIN_EMAIL,password});
+ if(error){alert("Admin sign-in failed: "+error.message);return;}
+ const panel=document.getElementById("localAdminPanel");
+ if(!panel)return;
+ panel.classList.add("open");panel.setAttribute("aria-hidden","false");
+ await renderAdminRegistrations();
 }
-function renderAdminRegistrations(){
- const host=document.getElementById("adminRegistrationList"); if(!host)return;
- const entries=getLocalRegistrations();
- const pending=entries.filter(d=>d.status === "Pending");
- host.innerHTML=pending.length ? pending.map(d=>`<article style="border:1px solid #dbe7ed;border-radius:14px;padding:18px;margin:12px 0"><h3>${escapeHtml(d.name)}</h3><p>${escapeHtml(d.specialty)} • ${escapeHtml(d.city)}</p><p>${escapeHtml(d.phone)} | ${escapeHtml(d.email)}</p><p>${escapeHtml(d.clinic||"")}</p><button class="btn btn-primary" data-approve="${escapeHtml(d.id)}">Approve</button> <button class="btn btn-outline" data-reject="${escapeHtml(d.id)}">Reject</button></article>`).join("") : "<p>No pending registrations.</p>";
+async function renderAdminRegistrations(){
+ const host=document.getElementById("adminRegistrationList");if(!host)return;
+ host.innerHTML="<p>Loading registrations...</p>";
+ const {data,error}=await supabaseClient.from("doctor_registrations").select("id,doctor_data,status,created_at").eq("status","Pending").order("created_at",{ascending:false});
+ if(error){host.innerHTML="<p>Could not load registrations: "+escapeHtml(error.message)+"</p>";return;}
+ const pending=data||[];
+ host.innerHTML=pending.length?pending.map(row=>{
+  const d=row.doctor_data||{};
+  return `<article style="border:1px solid #dbe7ed;border-radius:14px;padding:18px;margin:12px 0"><h3>${escapeHtml(d.name||"")}</h3><p>${escapeHtml(d.specialty||"")} • ${escapeHtml(d.city||"")}</p><p>${escapeHtml(d.phone||"")} | ${escapeHtml(d.email||"")}</p><p>${escapeHtml(d.clinic||"")}</p><button class="btn btn-primary" data-approve="${row.id}">Approve</button> <button class="btn btn-outline" data-reject="${row.id}">Reject</button></article>`;
+ }).join(""):"<p>No pending registrations.</p>";
  host.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>changeRegistrationStatus(b.dataset.approve,"Approved"));
  host.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>changeRegistrationStatus(b.dataset.reject,"Rejected"));
 }
-function changeRegistrationStatus(id,status){
- const entries=getLocalRegistrations(); const d=entries.find(x=>x.id===id); if(!d)return;
- if(status==="Rejected" && !confirm("Reject and remove this registration?"))return;
- if(status==="Approved") d.status="Approved"; else { const updated=entries.filter(x=>x.id!==id); localStorage.setItem(LOCAL_DOCTORS_KEY,JSON.stringify(updated)); renderAdminRegistrations(); return; }
- localStorage.setItem(LOCAL_DOCTORS_KEY,JSON.stringify(entries)); renderAdminRegistrations(); refreshDoctors(); alert("Profile approved and added to this browser's public list.");
+async function changeRegistrationStatus(id,status){
+ if(status==="Rejected"&&!confirm("Reject this registration?"))return;
+ const {error}=await supabaseClient.from("doctor_registrations").update({status}).eq("id",id);
+ if(error){alert("Could not update registration: "+error.message);return;}
+ await renderAdminRegistrations();
+ if(status==="Approved")await loadApprovedDoctors();
 }
-function closeAdminPanel(){ const p=document.getElementById("localAdminPanel"); if(p){p.classList.remove("open");p.setAttribute("aria-hidden","true");}}
+async function closeAdminPanel(){
+ const p=document.getElementById("localAdminPanel");if(p){p.classList.remove("open");p.setAttribute("aria-hidden","true");}
+ await supabaseClient.auth.signOut();
+}
 
 // ========================================
 // WEBSITE EVENT LISTENERS
@@ -747,3 +775,6 @@ document.querySelectorAll("#mainNav a").forEach(a=>{
 if(document.getElementById("adminPanelButton")) document.getElementById("adminPanelButton").addEventListener("click",openAdminPanel);
 if(document.getElementById("adminClose")) document.getElementById("adminClose").addEventListener("click",closeAdminPanel);
 applyLanguage();
+
+// Load approved profiles from the shared database on page startup.
+loadApprovedDoctors();

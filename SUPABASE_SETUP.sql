@@ -1,25 +1,21 @@
--- Run in Supabase SQL Editor for project afghandot.
--- Table was created previously; this adjusts RLS policies for the shared workflow.
+-- Run in Supabase SQL Editor for the Doctor's Appointment project.
+-- Enables public pending submissions, public reading of approved profiles, and admin review.
 
 alter table public.doctor_registrations enable row level security;
 
--- Remove policies from the earlier setup so this script can be rerun.
 drop policy if exists "Allow public registration" on public.doctor_registrations;
 drop policy if exists "Allow public reading approved doctors" on public.doctor_registrations;
 drop policy if exists "Admin can read registrations" on public.doctor_registrations;
 drop policy if exists "Admin can update registrations" on public.doctor_registrations;
 
--- Visitors may submit new Pending registrations only.
 create policy "Allow public registration"
-on public.doctor_registrations for insert to anon
+on public.doctor_registrations for insert to anon, authenticated
 with check (status = 'Pending');
 
--- Public visitors can read approved doctor profiles only.
 create policy "Allow public reading approved doctors"
-on public.doctor_registrations for select to anon
+on public.doctor_registrations for select to anon, authenticated
 using (status = 'Approved');
 
--- The named admin account can read Pending registrations and update statuses.
 create policy "Admin can read registrations"
 on public.doctor_registrations for select to authenticated
 using ((auth.jwt() ->> 'email') = 'wardakmeena5@gmail.com');

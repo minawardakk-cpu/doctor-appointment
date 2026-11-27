@@ -1,16 +1,15 @@
-# Doctor's Appointment
+# Doctor's Appointment — Updated package
 
-## Manual doctor profile publishing
-Doctor registration submissions open WhatsApp with the submitted details prefilled. The site does not automatically add these submissions to the public doctor list.
+Files: `index.html`, `app.js`, `styles.css`, `SUPABASE_SETUP.sql`, and the setup notes.
 
-To publish a doctor, edit `app.js` and add the approved profile object in the `sampleDoctors` array near the top of the file. A commented sample object/template is provided there. Remove the surrounding `/* ... */` comment markers from the template, fill the fields, and add further doctor objects separated by commas. Only profiles included in `sampleDoctors` are displayed publicly.
+## Deployment
+1. Upload/replace the files together on your hosting or GitHub repository.
+2. Keep your `assets/` folder (especially `doctor-appointment-logo.png`) in its existing relative location. This package does not include the asset folder because it was not supplied in the upload.
+3. Run `SUPABASE_SETUP.sql` in Supabase SQL Editor if you need to apply the refreshed RLS policies.
+4. Confirm your Supabase Auth administrator account is `wardakmeena5@gmail.com`.
+5. Reload with Ctrl+Shift+R.
 
-The registration form sends the submitted information to the configured WhatsApp number. The administrator must manually review the submission and add the profile to `sampleDoctors` before it appears on the website.
+The public registration workflow saves pending entries in Supabase and opens WhatsApp. The administrator approves them; approved profiles appear on the public site. Appointment email is still sent through EmailJS using the existing IDs in `app.js`.
 
-## Files
-- `index.html` — website structure
-- `app.js` — profile data, language switching, registration WhatsApp workflow, appointment workflow
-- `styles.css` — styling
-
-## Appointment email
-The appointment request workflow continues to use EmailJS. Configure the EmailJS service/template/public key as required in `app.js` and your EmailJS dashboard. Avoid collecting sensitive medical details in this front-end demo.
+## Note
+This package contains the uploaded site files. Preserve the existing assets folder when deploying.

@@ -979,6 +979,23 @@
 
   <!-- WEBSITE JAVASCRIPT -->
   <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+<div id="resetPasswordBox" style="display:none; position:fixed; inset:0; background:#f0f4f8; z-index:99999; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:white; padding:30px; border-radius:15px; width:100%; max-width:400px; box-shadow:0 10px 30px rgba(0,0,0,0.15);">
+    <h2 style="text-align:center;">Reset Admin Password</h2>
+    <p style="text-align:center;">Enter your new password</p>
 
+    <input id="newAdminPassword" type="password" placeholder="New password" style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">
+
+    <input id="confirmAdminPassword" type="password" placeholder="Confirm password" style="width:100%;padding:12px;margin:10px 0;box-sizing:border-box;">
+
+    <button id="saveNewAdminPassword" style="width:100%;padding:12px;background:#168BD5;color:white;border:none;border-radius:8px;cursor:pointer;">
+      Save New Password
+    </button>
+
+    <p id="resetPasswordMessage" style="text-align:center;margin-top:15px;"></p>
+  </div>
+</div>
 </body>
 </html>

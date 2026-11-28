@@ -2,7 +2,7 @@
 const translations = {
  en: {
   navHome:"Home",navDoctors:"Find a Doctor",navHow:"How it works",navContact:"Contact",doctorRegister:"Register as Doctor",
-  heroEyebrow:"YOUR HEALTH, OUR PRIORITY",heroTitle:'Find the right doctor.<br><em>Book with confidence.</em>',heroText:"Discover trusted medical professionals and reserve your appointment in just a few simple steps.",
+  heroEyebrow:"YOUR HEALTH, OUR PRIORITY",heroTitle:'Find a right doctor.<br><em>Book with confidence.</em>',heroText:"Discover trusted medical professionals and reserve your appointment in just a few simple steps.",
   findDoctor:"Find a Doctor",joinDoctor:"Join as a Doctor",point1:"Easy online booking",point2:"Choose your preferred time",point3:"Three-language interface",
   careLabel:"Care made easier",careSub:"Appointments in a few clicks",searchEyebrow:"START HERE",searchTitle:"Find your specialist",searchName:"Doctor or specialty",searchCity:"City",allCities:"All cities",searchButton:"Search Doctors",
   doctorsEyebrow:"OUR MEDICAL NETWORK",doctorsTitle:"Meet our doctors",doctorsText:"Explore sample profiles. Verified doctor profiles will be added as the network grows.",noDoctors:"No doctors match your search. Try another name or specialty.",
